@@ -1,5 +1,5 @@
 // Page structure: the sections in page order, each rendered by its feature module.
-import type { Messages } from '../i18n';
+import type { Formatter, Messages } from '../i18n';
 import { stepCard } from './features/cards/cards';
 import * as conditions from './features/conditions/conditions';
 import * as coverFilter from './features/covers/covers';
@@ -23,6 +23,7 @@ export function renderShell(
   covers: readonly CatalogCover[],
   /** forecast window of the weather-forecast fill in "Warunki"; null when it is not offered */
   weatherHours: number | null,
+  fmt: Formatter,
 ): string {
   return [
     header.markup(m, locales, theme),
@@ -35,7 +36,7 @@ export function renderShell(
       3,
       'clock',
       m.sections.schedule,
-      `${datetime.markup(m)}\n    ${coverFilter.markup(m, covers)}`,
+      `${datetime.markup(m)}\n    ${coverFilter.markup(m, fmt, covers)}`,
     ),
     result.markup,
     wizard.navMarkup(m),

@@ -1,6 +1,6 @@
-// Section 3 cover filter: the covering methods the planner may use.
+// Section 3 cover filter: the covering methods the planner may use, and how long the user can stay to change them.
 import type { CoverId } from '../../../domain/covers';
-import type { Messages } from '../../../i18n';
+import type { Formatter, Messages } from '../../../i18n';
 import type { AppContext } from '../../context';
 import { byId, esc } from '../../dom';
 import { coverIcon, icon } from '../../icons';
@@ -21,8 +21,22 @@ const pills = (m: Messages, covers: readonly CatalogCover[]): string =>
     )
     .join('\n        ');
 
-export function markup(m: Messages, covers: readonly CatalogCover[]): string {
-  return `<fieldset class="covers" id="covers">
+/** "Ile czasu możesz jeszcze zostać przy pracy?" choices, in hours; presentation, not a model constant. */
+const STAY_HOURS = [0, 0.5, 1, 2, 3] as const;
+
+const stayOptions = (m: Messages, fmt: Formatter): string =>
+  [
+    `<option value="">${m.covers.stayNone}</option>`,
+    ...STAY_HOURS.map(
+      (h) => `<option value="${h}">${h === 0 ? m.covers.stayNow : fmt.duration(h)}</option>`,
+    ),
+  ].join('');
+
+export function markup(m: Messages, fmt: Formatter, covers: readonly CatalogCover[]): string {
+  return `<div class="stay"><label for="stay">${m.covers.stayLabel}</label>
+      <select id="stay" aria-describedby="stay-hint">${stayOptions(m, fmt)}</select>
+      <p class="muted" id="stay-hint">${m.covers.stayHint}</p></div>
+    <fieldset class="covers" id="covers">
       <legend>${m.covers.filterTitle}</legend>
       ${customCovers.jumpMarkup}
       <div class="opts">
@@ -70,4 +84,5 @@ export function mount(root: HTMLElement, ctx: AppContext): void {
     sync(root);
     ctx.compute();
   });
+  byId('stay').addEventListener('change', () => ctx.compute());
 }

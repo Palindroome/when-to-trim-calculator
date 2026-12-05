@@ -274,6 +274,12 @@ export const pl = {
     filterHint:
       'Odznacz to, czego tym razem nie możesz lub nie chcesz użyć. Dotyczy tylko tej pracy i jej zapisanego planu.',
     filterLastOne: 'Zostaw zaznaczony co najmniej jeden sposób.',
+    /** "how long can you stay": the latest cover change the plan may ask for */
+    stayLabel: 'Ile czasu możesz jeszcze zostać przy pracy?',
+    stayNone: 'Bez ograniczeń',
+    stayNow: 'Muszę wyjść od razu',
+    stayHint:
+      'Plan nie każe zmieniać okrycia, gdy Cię już nie będzie. Liczone od teraz albo od toczenia, jeśli jest później.',
     /** plan phrase of a user-defined cover */
     customPhrase: (name: string): string => `użyj opatulenia „${name}”`,
     /** "Moje opatulenia": the user's own covers */
@@ -354,6 +360,11 @@ export const pl = {
       `Gotowa ok. ${date}: cel to utrata ok. ${lossPct}% masy (${grams} g).`,
     window: (from: string, to: string): string => `Okno: ${from} → ${to}`,
     windowOpenEnd: '…',
+    /** a stay limit keeps the plan off the wanted time; diff = how far off */
+    limitedLater: (diff: string): string =>
+      `Bliżej terminu się nie da, bo okrycie trzeba ustawić przed wyjściem: będzie gotowa ok. ${diff} po Twoim terminie.`,
+    limitedEarlier: (diff: string): string =>
+      `Bliżej terminu się nie da, bo okrycie trzeba ustawić przed wyjściem: będzie gotowa ok. ${diff} przed Twoim terminem. Sprawdzaj ją wcześniej.`,
     compareTitle: 'Ile to potrwa w każdym wariancie',
     dampNote: 'tylko gdy ma być bardzo mokra lub przy czekaniu 4+ dni',
     excludedBar: 'wyłączone',

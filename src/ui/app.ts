@@ -35,6 +35,7 @@ import {
   readAllowedCovers,
   readName,
   readPieceInput,
+  readStayHours,
   readThrownMs,
   readWhenMs,
 } from './form';
@@ -152,13 +153,22 @@ export function startApp(deps: AppDeps): void {
     const whenMs = readWhenMs();
     const dc = ctx.context(piece, startMs);
     const allowed = readAllowedCovers(covers);
-    const plan = planDrying(dc, (whenMs - startMs) / MS_PER_HOUR, input.stage, { allowed });
+    const stay = readStayHours();
+    // the last cover change: before the user leaves, counted from now or from throwing if later
+    const maxSwitchHours =
+      stay === undefined
+        ? undefined
+        : (Math.max(ctx.now(), startMs) - startMs) / MS_PER_HOUR + stay;
+    const plan = planDrying(dc, (whenMs - startMs) / MS_PER_HOUR, input.stage, {
+      allowed,
+      maxSwitchHours,
+    });
     const rec = plan.recommendation;
 
     let window: { start: number; end: number } | undefined;
     if (invalid || rec.status === 'invalidDeadline') {
       saveable = null;
-    } else if (rec.status === 'onTarget') {
+    } else if (rec.status === 'onTarget' || rec.status === 'limited') {
       const [ws, we] = simulate(rec.option.plan, dc, [piece.softPct, piece.hardPct]) as [
         number,
         number,
@@ -230,6 +240,7 @@ export function startApp(deps: AppDeps): void {
       theme ?? 'system',
       covers,
       deps.weather ? params.forecastHours : null,
+      view.fmt,
     );
     if (deps.footer) deps.footer.innerHTML = renderFooter(m);
     wizard.mount(m);

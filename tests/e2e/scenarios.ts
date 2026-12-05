@@ -39,6 +39,7 @@ export async function applySteps(page: Page, steps: Step[]): Promise<void> {
 }
 
 const when = (value: string): Step => ({ fill: 'Chcę trymować', value });
+const STAY: SelectField = 'Ile czasu możesz jeszcze zostać przy pracy?';
 
 /**
  * Input combinations whose full result area is pinned in golden.ts.
@@ -155,5 +156,15 @@ export const SCENARIOS: Scenario[] = [
       { select: 'Podłoże', value: 'plastic' },
       when('2026-03-14T10:00'),
     ],
+  },
+  // "Ile czasu możesz jeszcze zostać przy pracy?" (#76)
+  { name: 'stay: leave now (limited)', steps: [{ select: STAY, value: '0' }] },
+  {
+    name: 'stay: 1 h, trim in 20 hours (switch at the limit)',
+    steps: [{ select: STAY, value: '1' }, when('2026-03-05T05:00')],
+  },
+  {
+    name: 'stay: 3 h, trim in 3 days',
+    steps: [{ select: STAY, value: '3' }, { chip: 'za 3 dni' }],
   },
 ];

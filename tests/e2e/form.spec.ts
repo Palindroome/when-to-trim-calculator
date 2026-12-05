@@ -458,7 +458,8 @@ test.describe('inputs and defaults', () => {
     await openApp(page);
     await expect(
       page.locator(
-        '#body-3 input[type="datetime-local"], #body-3 input[type="time"], #body-3 input[type="date"], #body-3 select',
+        // the only select is "Ile czasu możesz jeszcze zostać przy pracy?", which is not a date
+        '#body-3 input[type="datetime-local"], #body-3 input[type="time"], #body-3 input[type="date"], #body-3 .dates select',
       ),
     ).toHaveCount(0);
     for (const [legend, id, day] of [

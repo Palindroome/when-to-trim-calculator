@@ -89,7 +89,8 @@ export type SelectField =
   | 'Mokrość po toczeniu'
   | 'Na co ma być gotowa'
   | 'Ruch powietrza przy półce'
-  | 'Przez ten czas była';
+  | 'Przez ten czas była'
+  | 'Ile czasu możesz jeszcze zostać przy pracy?';
 
 export function field(page: Page, label: Field | SelectField): Locator {
   return page.getByLabel(label, { exact: true });
@@ -165,6 +166,8 @@ export interface Snapshot {
   save: boolean;
   /** Extreme-temperature jokes; only present when there are any, so normal scenarios keep their shape. */
   jokes?: string[];
+  /** How far a stay-limited plan misses the wanted time; only present when shown, like `jokes`. */
+  limited?: string;
 }
 
 const norm = (s: string): string => s.replace(/\s+/g, ' ').trim();
@@ -187,6 +190,7 @@ export async function snapshot(
   const all = async (sel: string): Promise<string[]> =>
     (await result.locator(sel).allInnerTexts()).map(norm);
   const jokes = await all('.rec .joke');
+  const limited = await text('.rec .limited');
   return {
     kind: await raw('.rec .k'),
     big: await text('.rec .big'),
@@ -208,6 +212,7 @@ export async function snapshot(
     tips: await all('.tip'),
     save: (await page.getByRole('button', { name: saveLabel }).count()) === 1,
     ...(jokes.length ? { jokes } : {}),
+    ...(limited ? { limited } : {}),
   };
 }
 

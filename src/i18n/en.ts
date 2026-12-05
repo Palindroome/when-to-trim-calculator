@@ -250,6 +250,11 @@ export const en: Messages = {
     filterHint:
       "Untick what you can't or don't want to use this time. It applies only to this piece and its saved plan.",
     filterLastOne: 'Keep at least one method ticked.',
+    stayLabel: 'How much longer can you stay with the piece?',
+    stayNone: 'No limit',
+    stayNow: 'I have to leave now',
+    stayHint:
+      "The plan won't ask you to change the cover after you've left. Counted from now, or from throwing if that is later.",
     customPhrase: (name: string): string => `use the cover “${name}”`,
     custom: {
       title: 'My covers',
@@ -326,6 +331,10 @@ export const en: Messages = {
       `Ready around ${date}: the target is a loss of about ${lossPct}% of the mass (${grams} g).`,
     window: (from: string, to: string): string => `Window: ${from} → ${to}`,
     windowOpenEnd: '…',
+    limitedLater: (diff: string): string =>
+      `This is as close as it gets, because the cover must be set before you leave: it will be ready about ${diff} after your time.`,
+    limitedEarlier: (diff: string): string =>
+      `This is as close as it gets, because the cover must be set before you leave: it will be ready about ${diff} before your time. Check it earlier.`,
     compareTitle: 'How long each option takes',
     dampNote: 'only if it must stay very wet or for waits of 4+ days',
     excludedBar: 'excluded',
