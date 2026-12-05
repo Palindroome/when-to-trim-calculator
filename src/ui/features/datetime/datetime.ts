@@ -1,5 +1,6 @@
 // Section 3 date-time pickers: a day button opening a calendar dialog (Cally), a 24 h time field and quick choices.
 import 'cally';
+import type { StageId } from '../../../domain/types';
 import type { Messages } from '../../../i18n';
 import type { AppContext } from '../../context';
 import { byId, closest } from '../../dom';
@@ -20,7 +21,7 @@ const QUICK_DAYS = [1, 2, 3, 5, 7] as const;
 const THROWN_PRESETS = ['now', 'hourAgo', 'morning', 'lastEvening'] as const;
 type ThrownPreset = (typeof THROWN_PRESETS)[number];
 
-/** Default trim date offered on load: thrown + 2 days, at 10:00. */
+/** Default target date offered on load: thrown + 2 days, at 10:00. */
 const DEFAULT_QUICK_DAYS = 2;
 const QUICK_DATE_HOUR = 10;
 /** Thrown presets "dziś rano" (today) and "wczoraj wieczorem" (yesterday). */
@@ -83,7 +84,7 @@ export function markup(m: Messages): string {
   const f = m.fields;
   return `<div class="dates">
       ${dateTimeField(m, 'thrown', f.thrown, 'thrown-quick', THROWN_PRESETS.map((p) => `<button type="button" class="chip" data-preset="${p}" aria-pressed="false">${m.dateTime.presets[p]}</button>`).join('\n          '))}
-      ${dateTimeField(m, 'when', f.when, 'quick', QUICK_DAYS.map((d) => `<button type="button" class="chip" data-d="${d}" aria-pressed="false">${m.quickDate(d)}</button>`).join('\n          '))}
+      ${dateTimeField(m, 'when', f.when.trim, 'quick', QUICK_DAYS.map((d) => `<button type="button" class="chip" data-d="${d}" aria-pressed="false">${m.quickDate(d)}</button>`).join('\n          '))}
     </div>`;
 }
 
@@ -150,7 +151,7 @@ function showDay(ctx: AppContext, id: DateTimeId): void {
 
 const calendar = (id: DateTimeId): CalendarDate => byId<CalendarDate>(`${id}-calendar`);
 
-/** Opens the calendar on the chosen day; today, and in the trim calendar the throwing day, are marked. */
+/** Opens the calendar on the chosen day; today, and in the target calendar the throwing day, are marked. */
 function openCalendar(ctx: AppContext, id: DateTimeId): void {
   const cal = calendar(id);
   const day = byId<HTMLInputElement>(`${id}-day`).value;
@@ -211,7 +212,7 @@ function checkTime(id: DateTimeId, done: boolean): void {
   }
 }
 
-/** Times offered on load: thrown now, trimmed in two days at 10:00. */
+/** Times offered on load: thrown now, ready in two days at 10:00. */
 export function reset(root: HTMLElement, ctx: AppContext): void {
   const start = new Date(ctx.now());
   start.setSeconds(0, 0);
@@ -245,6 +246,14 @@ export function restore(root: HTMLElement, ctx: AppContext, s: DateTimeState): v
 }
 
 export function mount(root: HTMLElement, ctx: AppContext): void {
+  // the target date's legend names the stage chosen in section 1
+  const stage = root.querySelector<HTMLSelectElement>('#stage')!;
+  const legend = byId('when-legend');
+  const nameStage = (): void => {
+    legend.textContent = ctx.view.m.fields.when[stage.value as StageId];
+  };
+  nameStage();
+  stage.addEventListener('change', nameStage);
   const dates = root.querySelector<HTMLElement>('.dates')!;
   dates.addEventListener('click', (e) => {
     const b = closest<HTMLButtonElement>(e, 'button');

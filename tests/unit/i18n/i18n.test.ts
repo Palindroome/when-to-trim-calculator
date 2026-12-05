@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { STAGES, type StageId } from '../../../src/domain/types';
 import { en } from '../../../src/i18n/en';
 import { createFormatter } from '../../../src/i18n/format';
 import { DEFAULT_LOCALE, getMessages, LOCALES, resolveLocale } from '../../../src/i18n/index';
-import { pl } from '../../../src/i18n/pl';
+import { type Messages, pl } from '../../../src/i18n/pl';
 
 const fmt = createFormatter(pl, 30);
 
@@ -156,6 +157,65 @@ describe('English', () => {
     walk(en);
     expect(strings.length).toBeGreaterThan(100);
     expect(strings.filter((s) => /[ąćęłńóśźż]/i.test(s))).toEqual([]);
+  });
+});
+
+describe('stage wording', () => {
+  /** every stage-dependent text of a catalog for one stage, with sample arguments */
+  const stageTexts = (m: Messages, s: StageId): string[] => [
+    m.fields.when[s],
+    m.summary.schedule[s]('A', 'B'),
+    m.errors.invalidDeadline[s],
+    m.tips.thickBase[s],
+    m.weight.inWindow[s]('7'),
+    m.weight.tooHard[s]('9'),
+    m.pieces.empty[s],
+    m.pieces.feedbackPrompt[s],
+  ];
+
+  it.each<[string, Messages]>([
+    ['pl', pl],
+    ['en', en],
+  ])(
+    '%s: the soft and hard stages never mention trimming, and each stage has its own text',
+    (_, m) => {
+      for (const s of ['soft', 'hard'] as const) {
+        expect(stageTexts(m, s).filter((t) => /trym|trim/i.test(t))).toEqual([]);
+      }
+      const [soft, trim, hard] = STAGES.map((s) => stageTexts(m, s));
+      soft!.forEach((t, i) => {
+        expect(t).not.toBe(trim![i]);
+        expect(t).not.toBe(hard![i]);
+      });
+    },
+  );
+
+  it('keeps the trimming text as it was', () => {
+    expect(stageTexts(pl, 'trim')).toEqual([
+      'Chcę trymować',
+      'Wytoczona A · trymowanie B',
+      'Termin trymowania musi być po toczeniu.',
+      'Grube dno lub forma zamknięta: przed trymowaniem sprawdź wagą albo dotykiem samo dno. Ścianki zwykle są gotowe wcześniej.',
+      'Utrata 7%: jest w oknie trymowania. Jeśli trymujesz później, zawiń ją w worek.',
+      'Utrata 9%: prawdopodobnie już za twarda na gładkie trymowanie. Spróbuj zawinąć ją z wilgotną gąbką na kilka godzin.',
+      'Nie ma jeszcze zapisanych prac. Zapisz pracę z planem, a gdy będziesz ją trymować, oceń, jak trafiła prognoza. Po kilku ocenach czasy dopasują się do Twojej pracowni.',
+      'Trymuję teraz i jest:',
+    ]);
+    expect(stageTexts(en, 'trim')).toEqual([
+      'Trim at',
+      'Thrown A · trim B',
+      'The trimming time must be after throwing.',
+      'Thick base or closed form: before trimming, check the base itself by weight or by touch. The walls are usually ready earlier.',
+      'Loss 7%: it is in the trimming window. If you trim later, wrap it in a bag.',
+      'Loss 9%: probably already too firm for smooth trimming. Try wrapping it with a damp sponge for a few hours.',
+      'No saved pieces yet. Save a piece with its plan, and when you trim it, rate how the forecast did. After a few ratings the times adjust to your studio.',
+      'Trimming now and it is:',
+    ]);
+  });
+
+  it('the lead names no stage', () => {
+    expect(pl.lead).not.toMatch(/trym/i);
+    expect(en.lead).not.toMatch(/trim/i);
   });
 });
 

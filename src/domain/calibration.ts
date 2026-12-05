@@ -60,7 +60,7 @@ export const geometricMeanCalibrator: CalibratorFactory = (initial, params) => {
   };
 };
 
-/** Prediction data needed to turn "trimming now, it is too wet / ok / too dry" into a sample. */
+/** Prediction data needed to turn "at the target stage now, it is too wet / ok / too dry" into a sample. */
 export interface PredictionRecord {
   startMs: number;
   predictedHours: number;

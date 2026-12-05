@@ -25,7 +25,7 @@ export interface SummaryInput {
   piece: PieceInput;
   conditions: Conditions;
   thrownMs: number;
-  /** NaN when no trim date is set */
+  /** NaN when no target date is set */
   whenMs: number;
 }
 
@@ -49,7 +49,7 @@ export function renderSummaries(v: View, s: SummaryInput): [string, string, stri
       m.options.airflow[c.airflow],
       c.night ? { temp: n(c.nightTemp), rh: n(c.nightRh) } : undefined,
     ),
-    m.summary.schedule(
+    m.summary.schedule[p.stage](
       fmt.dateTime(s.thrownMs),
       Number.isFinite(s.whenMs) ? fmt.dateTime(s.whenMs) : m.result.noDeadline,
     ),

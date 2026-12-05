@@ -19,7 +19,7 @@ export const en: Messages = {
   title: 'When to trim? – prototype',
   heading: 'When to trim?',
   home: 'Back to the start screen',
-  lead: 'Enter the piece, the conditions and when you want to trim. The calculator suggests how to cover it, and learns your studio from every piece you save.',
+  lead: 'Enter the piece, the conditions and when you want it ready. The calculator suggests how to cover it, and learns your studio from every piece you save.',
 
   language: {
     label: 'Language',
@@ -97,7 +97,11 @@ export const en: Messages = {
       [`${temp} °C, ${rh}%`, airflow, night && `night ${night.temp} °C, ${night.rh}%`]
         .filter(Boolean)
         .join(' · '),
-    schedule: (thrown: string, when: string): string => `Thrown ${thrown} · trim ${when}`,
+    schedule: {
+      soft: (thrown: string, when: string): string => `Thrown ${thrown} · attach handles ${when}`,
+      trim: (thrown: string, when: string): string => `Thrown ${thrown} · trim ${when}`,
+      hard: (thrown: string, when: string): string => `Thrown ${thrown} · carve ${when}`,
+    },
   },
 
   fields: {
@@ -120,7 +124,7 @@ export const en: Messages = {
     dampTemp: 'Damp room: temp.',
     dampRh: 'Damp room: humidity',
     thrown: 'Thrown',
-    when: 'Trim at',
+    when: { soft: 'Attach handles at', trim: 'Trim at', hard: 'Carve at' },
     massNow: 'Mass now',
     massNowPlaceholder: 'e.g. 470',
     coverSoFar: 'Covering so far',
@@ -340,7 +344,11 @@ export const en: Messages = {
   },
 
   errors: {
-    invalidDeadline: 'The trimming time must be after throwing.',
+    invalidDeadline: {
+      soft: 'The time for attaching handles must be after throwing.',
+      trim: 'The trimming time must be after throwing.',
+      hard: 'The carving time must be after throwing.',
+    },
     invalidInput: 'Fix the highlighted fields to calculate the date.',
     tooFast: (duration: string): string =>
       `Even uncovered it will be ready in ${duration} at the earliest. Put it somewhere warmer with moving air, or move the deadline.`,
@@ -356,8 +364,11 @@ export const en: Messages = {
   tips: {
     dryAirRim:
       'The air is dry or there is a draught. The rim and handles will dry much faster than the base, so wrap them with a strip of plastic or turn the piece upside down once the rim stiffens.',
-    thickBase:
-      'Thick base or closed form: before trimming, check the base itself by weight or by touch. The walls are usually ready earlier.',
+    thickBase: {
+      soft: 'Thick base or closed form: before attaching handles, check the base itself by weight or by touch. The walls are usually ready earlier.',
+      trim: 'Thick base or closed form: before trimming, check the base itself by weight or by touch. The walls are usually ready earlier.',
+      hard: 'Thick base or closed form: before carving, check the base itself by weight or by touch. The walls are usually ready earlier.',
+    },
     mould:
       'More than 6 days in the damp: check every 2–3 days for mould, especially on a wooden board.',
   },
@@ -369,17 +380,36 @@ export const en: Messages = {
       ` At the current rate (${gramsPerHour} g/h) about ${remaining} to go.`,
     modelEstimate: (remaining: string): string =>
       ` With this covering it needs about ${remaining} more.`,
-    inWindow: (loss: string): string =>
-      `Loss ${loss}%: it is in the trimming window. If you trim later, wrap it in a bag.`,
-    tooHard: (loss: string): string =>
-      `Loss ${loss}%: probably already too firm for smooth trimming. Try wrapping it with a damp sponge for a few hours.`,
+    inWindow: {
+      soft: (loss: string): string =>
+        `Loss ${loss}%: it is in the window for attaching handles. If you attach them later, wrap it in a bag.`,
+      trim: (loss: string): string =>
+        `Loss ${loss}%: it is in the trimming window. If you trim later, wrap it in a bag.`,
+      hard: (loss: string): string =>
+        `Loss ${loss}%: it is in the carving window. If you carve later, wrap it in a bag.`,
+    },
+    tooHard: {
+      soft: (loss: string): string =>
+        `Loss ${loss}%: probably already too firm for attaching handles. Try wrapping it with a damp sponge for a few hours.`,
+      trim: (loss: string): string =>
+        `Loss ${loss}%: probably already too firm for smooth trimming. Try wrapping it with a damp sponge for a few hours.`,
+      hard: (loss: string): string =>
+        `Loss ${loss}%: probably already too firm for carving. Try wrapping it with a damp sponge for a few hours.`,
+    },
   },
 
   pieces: {
-    empty:
-      'No saved pieces yet. Save a piece with its plan, and when you trim it, rate how the forecast did. After a few ratings the times adjust to your studio.',
+    empty: {
+      soft: 'No saved pieces yet. Save a piece with its plan, and when you attach its handles, rate how the forecast did. After a few ratings the times adjust to your studio.',
+      trim: 'No saved pieces yet. Save a piece with its plan, and when you trim it, rate how the forecast did. After a few ratings the times adjust to your studio.',
+      hard: 'No saved pieces yet. Save a piece with its plan, and when you carve it, rate how the forecast did. After a few ratings the times adjust to your studio.',
+    },
     defaultName: (n: number): string => `Piece ${n}`,
-    feedbackPrompt: 'Trimming now and it is:',
+    feedbackPrompt: {
+      soft: 'Attaching handles now and it is:',
+      trim: 'Trimming now and it is:',
+      hard: 'Carving now and it is:',
+    },
     feedbackButton: { wet: 'too wet', ok: 'just right', dry: 'too dry' },
     feedbackResult: { wet: 'was too wet', ok: 'just right', dry: 'was too dry' },
     rated: (result: string, after: string): string => `${result} · after ${after}`,

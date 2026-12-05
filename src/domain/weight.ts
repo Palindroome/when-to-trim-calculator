@@ -25,7 +25,7 @@ export interface WeightCheckInput {
 }
 
 /**
- * Compares the measured mass loss with the trimming window. `ctx.startMs` is the throwing time.
+ * Compares the measured mass loss with the target window. `ctx.startMs` is the throwing time.
  * Returns `null` when either mass is missing / not positive.
  */
 export function assessWeight(input: WeightCheckInput, ctx: DryingContext): WeightAssessment | null {

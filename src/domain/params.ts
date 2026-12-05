@@ -43,7 +43,7 @@ export interface ModelParams {
   /** exponent applied to base/wall thickness ratio */
   baseThicknessExponent: number;
   piece: { minMassG: number; minWallMm: number; minBaseMm: number };
-  /** trimming window around the target, percentage points */
+  /** working window around the target, percentage points */
   window: { belowPct: number; abovePct: number };
   planner: {
     /** relative tolerance for a single cover to count as "on target" */

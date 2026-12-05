@@ -281,7 +281,7 @@ const readDateTime = (id: DateTimeId): number =>
 /** Throwing time; an empty/invalid field means "now". */
 export const readThrownMs = (nowMs: number): number => readDateTime('thrown') || nowMs;
 
-/** Wanted trim time (NaN when empty or invalid). */
+/** Wanted target time (NaN when empty or invalid). */
 export const readWhenMs = (): number => readDateTime('when');
 
 /** The longest piece name the save and rename fields accept. */
