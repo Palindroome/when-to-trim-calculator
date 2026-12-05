@@ -50,7 +50,7 @@ export interface CalculationTrace {
   plan: PlanResult;
   /** whether covers gated 'longWaitOrSoft' were considered; undefined for an invalid deadline */
   gateOpen?: boolean;
-  /** hours after throwing; only for an on-target plan */
+  /** hours after throwing; only for an on-target or limited plan */
   result?: { ready: number; windowStart: number; windowEnd: number };
 }
 
@@ -99,7 +99,7 @@ export function explainCalculation(
 
   const rec = plan.recommendation;
   let result: CalculationTrace['result'];
-  if (rec.status === 'onTarget') {
+  if (rec.status === 'onTarget' || rec.status === 'limited') {
     const [ws, we] = simulate(rec.option.plan, ctx, [piece.softPct, piece.hardPct]) as [
       number,
       number,

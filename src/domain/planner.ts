@@ -21,7 +21,9 @@ export type Recommendation =
   /** even the fastest allowed cover (normally "open") is too slow; falls back to it */
   | { status: 'tooFast'; option: PlanOption; fastestHours: number }
   /** even the slowest allowed cover (normally "box") gets there too early; falls back to it */
-  | { status: 'tooSlow'; option: PlanOption; slowestHours: number };
+  | { status: 'tooSlow'; option: PlanOption; slowestHours: number }
+  /** under `maxSwitchHours` no plan meets the deadline, though it lies within the covers' range: the nearest plan */
+  | { status: 'limited'; option: PlanOption };
 
 export interface PlanResult {
   /** hours from throwing to the wanted trim time (NaN/≤0 when invalid) */
@@ -29,7 +31,7 @@ export interface PlanResult {
   /** hours to the target loss under each single cover, in catalog order */
   singles: Record<CoverId, number>;
   recommendation: Recommendation;
-  /** up to three other plans that also meet the deadline */
+  /** up to three other plans that also meet the deadline (when `limited`: the next nearest plans) */
   alternatives: PlanOption[];
   /** the allowed covers miss the deadline, but planning with every cover would meet it */
   excludedWouldMeet: boolean;
@@ -40,6 +42,8 @@ export interface PlanResult {
 export interface PlanOptions {
   /** covers the planner may use; omitted or empty = all covers */
   allowed?: readonly CoverId[];
+  /** the latest cover change, in hours after throwing; omitted = no limit */
+  maxSwitchHours?: number;
 }
 
 const single = (cover: CoverId, hours: number): PlanOption => ({
@@ -97,7 +101,8 @@ export function planDrying(
   const cfg = ctx.params.planner;
   const target = ctx.piece.lossPct;
   const ids = ctx.covers.map((c) => c.id);
-  const { allowed } = options;
+  const { allowed, maxSwitchHours } = options;
+  const limit = maxSwitchHours ?? Infinity;
   const allowedSet = allowed?.length
     ? ctx.covers.filter((c) => allowed.includes(c.id))
     : ctx.covers;
@@ -129,8 +134,27 @@ export function planDrying(
     .map((c) => single(c, hours(c)))
     .filter((o) => Number.isFinite(o.hours));
 
+  type TwoPhase = Extract<PlanOption, { kind: 'twoPhase' }>;
+  const twoPhaseOption = (a: CoverId, b: CoverId, x: number): TwoPhase => {
+    const plan: Plan = [
+      { cover: a, hours: x },
+      { cover: b, hours: Infinity },
+    ];
+    return {
+      kind: 'twoPhase',
+      first: a,
+      // biome-ignore lint/suspicious/noThenProperty: `then` is the second cover of a plan, not a thenable
+      then: b,
+      switchAfterHours: x,
+      plan,
+      hours: hoursToLoss(plan, ctx, target),
+    };
+  };
+
   // two-phase: a faster cover first (rim firms up), then a slower one
-  const twoPhase: Extract<PlanOption, { kind: 'twoPhase' }>[] = [];
+  const twoPhase: TwoPhase[] = [];
+  // switch would come after the limit: switch at the limit instead, and miss the deadline
+  const capped: TwoPhase[] = [];
   for (const a of candidates) {
     for (const b of candidates) {
       if (a === b) continue;
@@ -152,25 +176,17 @@ export function planDrying(
       }
       const x = (lo + hi) / 2;
       if (x < cfg.minFirstPhaseHours) continue;
-      const plan: Plan = [
-        { cover: a, hours: x },
-        { cover: b, hours: Infinity },
-      ];
-      twoPhase.push({
-        kind: 'twoPhase',
-        first: a,
-        // biome-ignore lint/suspicious/noThenProperty: `then` is the second cover of a plan, not a thenable
-        then: b,
-        switchAfterHours: x,
-        plan,
-        hours: hoursToLoss(plan, ctx, target),
-      });
+      if (x <= limit) twoPhase.push(twoPhaseOption(a, b, x));
+      else if (limit >= cfg.minFirstPhaseHours) capped.push(twoPhaseOption(a, b, limit));
     }
   }
 
-  const close = singleOptions
-    .filter((o) => Math.abs(o.hours - H) / H <= cfg.targetTolerance)
-    .sort((p, q) => Math.abs(p.hours - H) - Math.abs(q.hours - H));
+  // nearest the deadline first; the sort is stable, so ties keep catalog order
+  const nearest = (os: PlanOption[]): PlanOption[] =>
+    [...os].sort((p, q) => Math.abs(p.hours - H) - Math.abs(q.hours - H));
+  const onTime = (o: PlanOption): boolean => Math.abs(o.hours - H) / H <= cfg.targetTolerance;
+  const close = nearest(singleOptions).filter(onTime);
+  const cappedClose = nearest(capped).filter(onTime);
   // prefer: the first catalog cover (normally open) first, then the gentlest wrap that is slower than target
   const rank = (o: (typeof twoPhase)[number]): [number, number] => [
     o.first === ids[0] ? 0 : 1,
@@ -182,6 +198,17 @@ export function planDrying(
     return p0 - q0 || p1 - q1;
   });
 
+  // with a limit, a deadline within the covers' range that no plan meets: the nearest plan, no warning
+  const candidateHours = candidates.map(hours);
+  const limited =
+    !close.length &&
+    !twoPhase.length &&
+    !cappedClose.length &&
+    limit < Infinity &&
+    H >= Math.min(...candidateHours) &&
+    H <= Math.max(...candidateHours);
+  const pool = limited ? nearest([...singleOptions, ...capped]) : [];
+
   let recommendation: Recommendation;
   let chosen: PlanOption | undefined;
   if (close.length) {
@@ -190,13 +217,21 @@ export function planDrying(
   } else if (twoPhase.length) {
     chosen = twoPhase[0]!;
     recommendation = { status: 'onTarget', option: chosen };
+  } else if (cappedClose.length) {
+    chosen = cappedClose[0]!;
+    recommendation = { status: 'onTarget', option: chosen };
+  } else if (limited) {
+    chosen = pool[0]!;
+    recommendation = { status: 'limited', option: chosen };
   } else {
     recommendation = fallback(H, hours, ids, candidates, filtered);
   }
-  const alternatives = [...close, ...twoPhase].filter((o) => o !== chosen).slice(0, 3);
+  const alternatives = (limited ? pool : [...close, ...twoPhase, ...cappedClose])
+    .filter((o) => o !== chosen)
+    .slice(0, 3);
   const excludedWouldMeet =
     filtered &&
     recommendation.status !== 'onTarget' &&
-    planDrying(ctx, H, stage).recommendation.status === 'onTarget';
+    planDrying(ctx, H, stage, { maxSwitchHours }).recommendation.status === 'onTarget';
   return { deadlineHours: H, singles, recommendation, alternatives, excludedWouldMeet, candidates };
 }
