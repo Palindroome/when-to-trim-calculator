@@ -1453,5 +1453,82 @@
       "Ponad 6 dni w wilgoci: zajrzyj co 2–3 dni, czy nie pojawia się pleśń, zwłaszcza na drewnianym podłożu."
     ],
     "save": true
+  },
+  "stay: leave now (limited)": {
+    "kind": "Rekomendacja",
+    "big": "Przykryj luźno workiem (dno lub brzeg odsłonięte) od razu.",
+    "sub": "Gotowa ok. czw 5.03 09:09: cel to utrata ok. 6,0% masy (30 g).",
+    "win": "Okno: czw 5.03 05:07 → czw 5.03 15:11",
+    "bars": [
+      "Odkryta 6 h",
+      "Worek częściowo 1 d",
+      "Mokra przechowalnia tylko gdy ma być bardzo mokra lub przy czekaniu 4+ dni 3 d 15 h",
+      "Cały worek 5 d 11 h",
+      "Pudełko 7 d 15 h+"
+    ],
+    "tracks": [
+      "3.125% | target 26.7273%",
+      "13.1762% | target 26.7273%",
+      "47.5961% | target 26.7273%",
+      "71.4286% | target 26.7273%",
+      "100% | target 26.7273%"
+    ],
+    "legend": "Pionowa kreska to Twój termin (2 d 1 h). Liczba przy nazwie to liczba prac, które skalibrowały ten wariant.",
+    "alts": [
+      "Zostaw odkrytą od razu.",
+      "Zawiń całą w worek od razu.",
+      "Włóż do zamkniętego pudełka od razu."
+    ],
+    "tips": [],
+    "save": true,
+    "limited": "Bliżej terminu się nie da, bo okrycie trzeba ustawić przed wyjściem: będzie gotowa ok. 1 d 1 h przed Twoim terminem. Sprawdzaj ją wcześniej."
+  },
+  "stay: 1 h, trim in 20 hours (switch at the limit)": {
+    "kind": "Rekomendacja",
+    "big": "Zostaw odkrytą na 1 h (do śr 4.03 10:00), potem przykryj luźno workiem (dno lub brzeg odsłonięte).",
+    "sub": "Gotowa ok. czw 5.03 05:56: cel to utrata ok. 6,0% masy (30 g).",
+    "win": "Okno: czw 5.03 01:54 → czw 5.03 11:58",
+    "bars": [
+      "Odkryta 6 h",
+      "Worek częściowo 1 d",
+      "Mokra przechowalnia tylko gdy ma być bardzo mokra lub przy czekaniu 4+ dni 3 d 15 h",
+      "Cały worek 5 d 11 h",
+      "Pudełko 7 d 15 h+"
+    ],
+    "tracks": [
+      "3.125% | target 10.9091%",
+      "13.1762% | target 10.9091%",
+      "47.5961% | target 10.9091%",
+      "71.4286% | target 10.9091%",
+      "100% | target 10.9091%"
+    ],
+    "legend": "Pionowa kreska to Twój termin (20 h). Liczba przy nazwie to liczba prac, które skalibrowały ten wariant.",
+    "alts": [],
+    "tips": [],
+    "save": true
+  },
+  "stay: 3 h, trim in 3 days": {
+    "kind": "Rekomendacja",
+    "big": "Zostaw odkrytą na 3 h (do śr 4.03 11:30), potem zawiń całą w worek.",
+    "sub": "Gotowa ok. sob 7.03 07:50: cel to utrata ok. 6,0% masy (30 g).",
+    "win": "Okno: pt 6.03 10:01 → nd 8.03 16:34",
+    "bars": [
+      "Odkryta 6 h",
+      "Worek częściowo 1 d",
+      "Mokra przechowalnia tylko gdy ma być bardzo mokra lub przy czekaniu 4+ dni 3 d 15 h",
+      "Cały worek 5 d 11 h",
+      "Pudełko 7 d 15 h+"
+    ],
+    "tracks": [
+      "3.125% | target 39.8182%",
+      "13.1762% | target 39.8182%",
+      "47.5961% | target 39.8182%",
+      "71.4286% | target 39.8182%",
+      "100% | target 39.8182%"
+    ],
+    "legend": "Pionowa kreska to Twój termin (3 d 1 h). Liczba przy nazwie to liczba prac, które skalibrowały ten wariant.",
+    "alts": [],
+    "tips": [],
+    "save": true
   }
 }

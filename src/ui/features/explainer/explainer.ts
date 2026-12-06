@@ -367,7 +367,38 @@ export function renderSteps(
       );
     }
     const tol = (): string => n('tolerance', p.planner.targetTolerance * 100, 1);
-    if (rec.status === 'tooFast')
+    // the latest cover change before the user leaves (stay limit)
+    const leaveAt = (hours: number): string =>
+      num('leaveAt', fmt.dateTime(t.startMs + hours * MS_PER_HOUR));
+    const limit = t.maxSwitchHours;
+    if (rec.status === 'limited' && limit !== undefined)
+      planLines.push(
+        text(
+          e.plan.limited(
+            leaveAt(limit),
+            tol(),
+            dur('optionHours', rec.option.hours),
+            dur('deadline', H),
+          ),
+        ),
+      );
+    else if (
+      rec.status === 'onTarget' &&
+      rec.option.kind === 'twoPhase' &&
+      rec.option.switchAfterHours === limit
+    )
+      planLines.push(
+        text(
+          e.plan.twoPhaseCapped(
+            tol(),
+            label(rec.option.first),
+            dur('switchAfter', rec.option.switchAfterHours),
+            label(rec.option.then),
+            leaveAt(limit),
+          ),
+        ),
+      );
+    else if (rec.status === 'tooFast')
       planLines.push(text(e.plan.tooFast(dur('fastest', rec.fastestHours), dur('deadline', H))));
     else if (rec.status === 'tooSlow')
       planLines.push(text(e.plan.tooSlow(dur('slowest', rec.slowestHours), dur('deadline', H))));

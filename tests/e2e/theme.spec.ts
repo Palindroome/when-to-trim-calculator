@@ -59,6 +59,7 @@ const ELEMENT_PAIRS: [ElementColor, ElementColor, number][] = [
   [['#savebtn', 'color'], ['#savebtn', 'backgroundColor'], 4.5],
   [['.lead', 'color'], ['body', 'backgroundColor'], 4.5],
   [['.card h2', 'color'], ['.card', 'backgroundColor'], 4.5],
+  [['.stay-scale span', 'color'], ['.card', 'backgroundColor'], 4.5],
 ];
 
 for (const colorScheme of ['light', 'dark'] as const) {

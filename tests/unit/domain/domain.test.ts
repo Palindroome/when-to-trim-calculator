@@ -4,7 +4,12 @@ import { type CoverDefinition, type CoverId, coverById } from '../../../src/doma
 import { DEFAULT_PARAMS, MS_PER_HOUR } from '../../../src/domain/params';
 import { physicalRateModel, psat } from '../../../src/domain/physics';
 import { derivePiece } from '../../../src/domain/piece';
-import { dominantCover, type PlanResult, planDrying } from '../../../src/domain/planner';
+import {
+  dominantCover,
+  type PlanOption,
+  type PlanResult,
+  planDrying,
+} from '../../../src/domain/planner';
 import { hoursToLoss, simulate } from '../../../src/domain/simulate';
 import { tipsFor } from '../../../src/domain/tips';
 import { assessWeight } from '../../../src/domain/weight';
@@ -427,6 +432,102 @@ describe('planDrying with allowed covers', () => {
       allowed: ['paperBag', 'open', 'full'] as unknown as CoverId[],
     });
     expect(used(r).every((c) => c === 'open' || c === 'full')).toBe(true);
+  });
+});
+
+describe('planDrying with a cover-change limit', () => {
+  const ctx = makeContext();
+  const options = (r: PlanResult): PlanOption[] => [
+    ...('option' in r.recommendation ? [r.recommendation.option] : []),
+    ...r.alternatives,
+  ];
+
+  it('no limit, or a limit no plan reaches, gives the same result as before', () => {
+    for (const [h, stage] of [
+      [49, 'trim'],
+      [25, 'trim'],
+      [2, 'trim'],
+      [24 * 20, 'trim'],
+      [96, 'trim'],
+      [49, 'soft'],
+    ] as const) {
+      const base = planDrying(ctx, h, stage);
+      expect(planDrying(ctx, h, stage, { maxSwitchHours: undefined })).toEqual(base);
+      // every bisected switch comes before the deadline
+      expect(planDrying(ctx, h, stage, { maxSwitchHours: h })).toEqual(base);
+    }
+  });
+
+  it('a limit at the chosen switch keeps the recommendation', () => {
+    const base = planDrying(ctx, 49, 'trim');
+    if (base.recommendation.status !== 'onTarget') throw new Error('expected onTarget');
+    const o = base.recommendation.option;
+    if (o.kind !== 'twoPhase') throw new Error('expected twoPhase');
+    const r = planDrying(ctx, 49, 'trim', { maxSwitchHours: o.switchAfterHours });
+    expect(r.recommendation).toEqual(base.recommendation);
+  });
+
+  it('no plan switches covers after the limit, and every time fits its plan', () => {
+    for (const h of [8, 12, 20, 30, 49, 72, 100, 150]) {
+      for (const limit of [0.5, 1, 2, 3]) {
+        const r = planDrying(ctx, h, 'trim', { maxSwitchHours: limit });
+        for (const o of options(r)) {
+          if (o.kind === 'twoPhase') expect(o.switchAfterHours).toBeLessThanOrEqual(limit);
+          expect(o.hours).toBe(hoursToLoss(o.plan, ctx, ctx.piece.lossPct));
+        }
+      }
+    }
+  });
+
+  it('switches at the limit when that still meets the deadline', () => {
+    const r = planDrying(ctx, 20, 'trim', { maxSwitchHours: 1 });
+    expect(r.recommendation).toMatchObject({
+      status: 'onTarget',
+      // biome-ignore lint/suspicious/noThenProperty: `then` is the second cover of a plan, not a thenable
+      option: { kind: 'twoPhase', first: 'open', then: 'partial', switchAfterHours: 1 },
+    });
+  });
+
+  it('a limit below the shortest first phase leaves only single covers', () => {
+    for (const h of [8, 12, 30, 49, 100, 150]) {
+      for (const limit of [0, 0.25]) {
+        const r = planDrying(ctx, h, 'trim', { maxSwitchHours: limit });
+        expect(options(r).length).toBeGreaterThan(0);
+        for (const o of options(r)) expect(o.kind).toBe('single');
+      }
+    }
+  });
+
+  it('default inputs, 49 h, 1 h limit: no plan on time, so the nearest plan', () => {
+    const r = planDrying(ctx, 49, 'trim', { maxSwitchHours: 1 });
+    expect(r.recommendation).toMatchObject({
+      status: 'limited',
+      option: { kind: 'single', cover: 'partial' },
+    });
+    const off = options(r).map((o) => Math.abs(o.hours - 49));
+    expect(off).toEqual([...off].sort((a, b) => a - b));
+    expect(r.alternatives.length).toBeGreaterThanOrEqual(2);
+    expect(r.alternatives.length).toBeLessThanOrEqual(3);
+  });
+
+  it('keeps the too fast / too slow warnings outside the covers’ range', () => {
+    expect(planDrying(ctx, 2, 'trim', { maxSwitchHours: 1 }).recommendation).toEqual(
+      planDrying(ctx, 2, 'trim').recommendation,
+    );
+    expect(planDrying(ctx, 24 * 20, 'trim', { maxSwitchHours: 0 }).recommendation).toEqual(
+      planDrying(ctx, 24 * 20, 'trim').recommendation,
+    );
+  });
+
+  it('flags excluded covers only if they would meet the deadline under the same limit', () => {
+    const only = { allowed: ['partial'] as CoverId[] };
+    expect(planDrying(ctx, 49, 'trim', only).excludedWouldMeet).toBe(true);
+    expect(planDrying(ctx, 49, 'trim', { ...only, maxSwitchHours: 1 }).excludedWouldMeet).toBe(
+      false,
+    );
+    expect(planDrying(ctx, 20, 'trim', { ...only, maxSwitchHours: 1 }).excludedWouldMeet).toBe(
+      true,
+    );
   });
 });
 

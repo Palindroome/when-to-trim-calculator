@@ -62,7 +62,7 @@ src/
     piece.ts          derivePiece: area, slowness, target loss / working window (pieceBreakdown: with every intermediate)
     physics.ts        psat, climate (VPD), airFactor, RateModel interface, physicalRateModel
     simulate.ts       time-stepping simulation of a covering plan
-    planner.ts        planDrying: single / two-phase plans, warnings, alternatives; optional allow-list of covers
+    planner.ts        planDrying: single / two-phase plans, warnings, alternatives; optional allow-list of covers and latest cover change
     explain.ts        explainCalculation: the numbers behind a recommendation, step by step (CalculationTrace)
     calibration.ts    Calibrator interface, geometricMeanCalibrator, feedbackToSample
     weight.ts         weight check (loss vs. window, time remaining)
@@ -107,7 +107,7 @@ src/
       custom-covers/  "Moje opatulenia", a folded card between section 5 and the explainer: add, edit and remove the user's own covers;
                       a "Moje opatulenia (N)" button beside the section 3 cover filter opens it (not offered in the wizard)
       datetime/       section 3 day + time pickers: calendar dialog (Cally), quick choices
-      covers/         section 3 cover filter (built-in and user-defined covers as pills)
+      covers/         section 3 cover filter (built-in and user-defined covers as pills) and "how long can you stay"
       result/         recommendation, comparison bars, alternatives, tips, save button
       weight/         section 4 weight check
       pieces/         section 5: saved pieces, feedback, calibration table

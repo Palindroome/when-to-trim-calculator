@@ -46,6 +46,13 @@
   color: var(--text);
   font-weight: 500;
 }
+/* a stay-limited plan: how far it misses the wanted time */
+.rec .limited,
+.rec .extra {
+  flex-basis: 100%;
+  font-size: var(--text-sm);
+  color: var(--warn);
+}
 .rec.err {
   background: var(--warn-soft);
   border-color: var(--warn-soft);

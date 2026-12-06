@@ -95,6 +95,27 @@ export function field(page: Page, label: Field | SelectField): Locator {
   return page.getByLabel(label, { exact: true });
 }
 
+/** Stops of the "Ile czasu możesz jeszcze zostać przy pracy?" slider, as its value label reads them. */
+export const STAY_STOPS = [
+  'Muszę wyjść od razu',
+  '30 min',
+  '1 h',
+  '90 min',
+  '2 h',
+  '3 h',
+  '4 h',
+  'Bez ograniczeń',
+] as const;
+export type StayStop = (typeof STAY_STOPS)[number];
+
+export const staySlider = (page: Page): Locator =>
+  page.getByRole('slider', { name: 'Ile czasu możesz jeszcze zostać przy pracy?', exact: true });
+
+/** Moves the stay slider to a stop. */
+export async function setStay(page: Page, stop: StayStop): Promise<void> {
+  await staySlider(page).fill(String(STAY_STOPS.indexOf(stop)));
+}
+
 export async function fill(page: Page, label: Field, value: string): Promise<void> {
   await field(page, label).fill(value);
 }
@@ -165,6 +186,8 @@ export interface Snapshot {
   save: boolean;
   /** Extreme-temperature jokes; only present when there are any, so normal scenarios keep their shape. */
   jokes?: string[];
+  /** How far a stay-limited plan misses the wanted time; only present when shown, like `jokes`. */
+  limited?: string;
 }
 
 const norm = (s: string): string => s.replace(/\s+/g, ' ').trim();
@@ -187,6 +210,7 @@ export async function snapshot(
   const all = async (sel: string): Promise<string[]> =>
     (await result.locator(sel).allInnerTexts()).map(norm);
   const jokes = await all('.rec .joke');
+  const limited = await text('.rec .limited');
   return {
     kind: await raw('.rec .k'),
     big: await text('.rec .big'),
@@ -208,6 +232,7 @@ export async function snapshot(
     tips: await all('.tip'),
     save: (await page.getByRole('button', { name: saveLabel }).count()) === 1,
     ...(jokes.length ? { jokes } : {}),
+    ...(limited ? { limited } : {}),
   };
 }
 

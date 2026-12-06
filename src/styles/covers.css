@@ -1,3 +1,51 @@
+/* how long the user can stay: the latest cover change the plan may ask for */
+.stay {
+  margin: var(--space-5) 0 0;
+}
+.stay p {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+/* the chosen stop, above the slider so a long one ("Muszę wyjść od razu") fits at 320 px */
+.stay-value {
+  display: block;
+  font-weight: 600;
+  color: var(--accent);
+}
+/* a bare slider: the whole control height is the touch target */
+.stay input[type="range"] {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+/* legend under the slider: the thumb travels inset by half its width, so each label is centred
+   on its stop within that inset; the end labels hug the edges so they never stick out */
+.stay-scale {
+  --thumb-half: 8px;
+  position: relative;
+  height: 1.3em;
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+.stay-scale span {
+  position: absolute;
+  left: calc(var(--thumb-half) + var(--p) * (100% - 2 * var(--thumb-half)));
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.stay-scale span:first-child {
+  left: 0;
+  transform: none;
+}
+.stay-scale span:last-child {
+  left: auto;
+  right: 0;
+  transform: none;
+}
 /* covers the planner may use */
 .covers {
   min-width: 0;

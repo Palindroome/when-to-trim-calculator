@@ -31,7 +31,7 @@ interface ResultModel {
   stage: StageId;
   startMs: number;
   plan: PlanResult;
-  /** working window (hours after throwing) — only for an on-target recommendation */
+  /** working window (hours after throwing) — only for an on-target or limited recommendation */
   window?: { start: number; end: number };
   tips: TipId[];
   calibration: Record<CoverId, CoverCalibration>;
@@ -51,13 +51,24 @@ function jokes(m: Messages, t: ExtremeTemp): string {
 const warning = (m: Messages, text: string, extra = ''): string =>
   `<div class="rec err"><div class="k">${icon('warning')}${m.result.warning}</div><div class="big" data-anim-text="big">${esc(text)}</div>${extra}</div>`;
 
+/** Why a stay-limited plan misses the wanted time, and by how much (`off` hours: + later, − earlier). */
+function limitedNote(v: View, off: number, excludedWouldMeet: boolean): string {
+  const { m, fmt } = v;
+  const diff = num(fmt, 'limited-diff', { kind: 'duration', value: Math.abs(off) });
+  const text = off > 0 ? m.result.limitedLater(diff) : m.result.limitedEarlier(diff);
+  const extra = excludedWouldMeet
+    ? `<div class="extra">${esc(m.errors.excludedWouldMeet)}</div>`
+    : '';
+  return `<div class="limited" data-anim-text="limited">${text}</div>${extra}`;
+}
+
 function renderResult(v: View, r: ResultModel): string {
   const { m, fmt } = v;
   const { piece, startMs: start, plan } = r;
   const rec = plan.recommendation;
   const H = plan.deadlineHours;
   let html = '';
-  if (rec.status === 'onTarget' && r.window) {
+  if ((rec.status === 'onTarget' || rec.status === 'limited') && r.window) {
     const { start: ws, end: we } = r.window;
     const ready = num(fmt, 'ready', {
       kind: 'dateTime',
@@ -73,9 +84,9 @@ function renderResult(v: View, r: ResultModel): string {
         <div class="big" data-anim-text="big">${esc(planText(v, rec.option, start))}</div>
         <div class="sub" data-anim-text="sub">${m.result.ready(ready, loss, grams)}</div>
         <div class="win" data-anim-text="win">${m.result.window(num(fmt, 'win-start', { kind: 'dateTime', value: start + ws * MS_PER_HOUR }), winEnd)}</div>
-        ${jokes(m, r.extremeTemp)}
+        ${rec.status === 'limited' ? limitedNote(v, rec.option.hours - H, plan.excludedWouldMeet) : ''}${jokes(m, r.extremeTemp)}
       </div>`;
-  } else if (rec.status !== 'onTarget') {
+  } else if (rec.status !== 'onTarget' && rec.status !== 'limited') {
     let err: string;
     if (rec.status === 'invalidDeadline') {
       err = m.errors.invalidDeadline[r.stage];
