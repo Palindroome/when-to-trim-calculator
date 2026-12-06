@@ -54,6 +54,45 @@ test.describe('how long can you stay', () => {
     expect((label?.x ?? 0) + (label?.width ?? 0)).toBeLessThanOrEqual(320);
   });
 
+  test('a legend under the slider names the key stops, hidden from screen readers', async ({
+    page,
+  }) => {
+    const scale = page.locator('.stay-scale');
+    await openApp(page);
+    await expect(scale).toHaveAttribute('aria-hidden', 'true');
+    await expect(scale.locator('span')).toHaveText(['Teraz', '1 h', '2 h', '3 h', '4 h', '∞']);
+    await page.locator('[data-lang="en"]').click();
+    await expect(scale.locator('span')).toHaveText(['Now', '1 h', '2 h', '3 h', '4 h', '∞']);
+  });
+
+  for (const width of [320, 375, 1280]) {
+    test(`at ${width} px each legend label sits on its stop, inside the slider, without overlaps`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openApp(page);
+      const slider = staySlider(page);
+      await slider.scrollIntoViewIfNeeded();
+      const track = (await slider.boundingBox())!;
+      const labels = page.locator('.stay-scale span');
+      let prevRight = -Infinity;
+      for (let i = 0; i < (await labels.count()); i++) {
+        const label = labels.nth(i);
+        const box = (await label.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(track.x);
+        expect(box.x + box.width).toBeLessThanOrEqual(track.x + track.width);
+        expect(box.x).toBeGreaterThan(prevRight);
+        prevRight = box.x + box.width;
+        // a tap on the label's position moves the thumb to the stop it names
+        await page.mouse.click(box.x + box.width / 2, track.y + track.height / 2);
+        await expect(slider).toHaveValue((await label.getAttribute('data-stop'))!);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      );
+    });
+  }
+
   test('"Muszę wyjść od razu": single covers only, the nearest plan with its gap, and it can be saved', async ({
     page,
   }) => {

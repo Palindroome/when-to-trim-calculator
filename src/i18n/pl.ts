@@ -287,6 +287,9 @@ export const pl = {
     stayLabel: 'Ile czasu możesz jeszcze zostać przy pracy?',
     stayNone: 'Bez ograniczeń',
     stayNow: 'Muszę wyjść od razu',
+    /** ends of the short legend under the slider */
+    stayScaleNow: 'Teraz',
+    stayScaleNone: '∞',
     stayHint:
       'Plan nie każe zmieniać okrycia, gdy Cię już nie będzie. Liczone od teraz albo od toczenia, jeśli jest później.',
     /** plan phrase of a user-defined cover */

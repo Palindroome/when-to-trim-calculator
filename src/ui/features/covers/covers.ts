@@ -31,10 +31,28 @@ function stayText(m: Messages, fmt: Formatter, hours: number | undefined): strin
 
 const LAST_STOP = STAY_STOPS.length - 1;
 
+/**
+ * Legend under the slider: short names of the whole-hour stops and the ends, placed at their stops
+ * (`--p`: the stop's share of the track). Half hours stay unnamed so the labels fit at 320 px.
+ * Hidden from screen readers, which hear the stop from aria-valuetext.
+ */
+const scale = (m: Messages): string =>
+  STAY_STOPS.map((h, i) => {
+    if (h !== undefined && h % 1) return '';
+    const text =
+      h === undefined
+        ? m.covers.stayScaleNone
+        : h === 0
+          ? m.covers.stayScaleNow
+          : m.format.hours(h);
+    return `<span data-stop="${i}" style="--p:${i / LAST_STOP}">${text}</span>`;
+  }).join('');
+
 export function markup(m: Messages, covers: readonly CatalogCover[]): string {
   return `<div class="stay"><label for="stay">${m.covers.stayLabel}</label>
       <span class="stay-value" id="stay-value" aria-hidden="true"></span>
       <input type="range" id="stay" min="0" max="${LAST_STOP}" step="1" value="${LAST_STOP}" list="stay-stops" aria-describedby="stay-hint">
+      <div class="stay-scale" aria-hidden="true">${scale(m)}</div>
       <datalist id="stay-stops">${STAY_STOPS.map((_, i) => `<option value="${i}"></option>`).join('')}</datalist>
       <p class="muted" id="stay-hint">${m.covers.stayHint}</p></div>
     <fieldset class="covers" id="covers">

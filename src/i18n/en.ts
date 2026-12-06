@@ -257,6 +257,8 @@ export const en: Messages = {
     stayLabel: 'How much longer can you stay with the piece?',
     stayNone: 'No limit',
     stayNow: 'I have to leave now',
+    stayScaleNow: 'Now',
+    stayScaleNone: '∞',
     stayHint:
       "The plan won't ask you to change the cover after you've left. Counted from now, or from throwing if that is later.",
     customPhrase: (name: string): string => `use the cover “${name}”`,
