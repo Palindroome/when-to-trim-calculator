@@ -15,7 +15,7 @@ export type PlanOption =
     };
 
 export type Recommendation =
-  /** the trim date is not after the throwing date */
+  /** the target date is not after the throwing date */
   | { status: 'invalidDeadline' }
   | { status: 'onTarget'; option: PlanOption }
   /** even the fastest allowed cover (normally "open") is too slow; falls back to it */
@@ -24,7 +24,7 @@ export type Recommendation =
   | { status: 'tooSlow'; option: PlanOption; slowestHours: number };
 
 export interface PlanResult {
-  /** hours from throwing to the wanted trim time (NaN/≤0 when invalid) */
+  /** hours from throwing to the wanted target time (NaN/≤0 when invalid) */
   deadlineHours: number;
   /** hours to the target loss under each single cover, in catalog order */
   singles: Record<CoverId, number>;

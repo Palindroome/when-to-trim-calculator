@@ -30,7 +30,7 @@ export const pl = {
   heading: 'Kiedy trymować?',
   /** hint on the heading, which links back to the welcome screen */
   home: 'Wróć do ekranu startowego',
-  lead: 'Podaj pracę, warunki i termin trymowania. Kalkulator podpowie, jak ją opatulić, i z każdą zapisaną pracą uczy się Twojej pracowni.',
+  lead: 'Podaj pracę, warunki i termin, na który ma być gotowa. Kalkulator podpowie, jak ją opatulić, i z każdą zapisaną pracą uczy się Twojej pracowni.',
 
   /** Language switch; `names` are endonyms, keyed by locale code. */
   language: {
@@ -113,7 +113,12 @@ export const pl = {
       [`${temp} °C, ${rh}%`, airflow, night && `noc ${night.temp} °C, ${night.rh}%`]
         .filter(Boolean)
         .join(' · '),
-    schedule: (thrown: string, when: string): string => `Wytoczona ${thrown} · trymowanie ${when}`,
+    schedule: {
+      soft: (thrown: string, when: string): string =>
+        `Wytoczona ${thrown} · doklejanie uch ${when}`,
+      trim: (thrown: string, when: string): string => `Wytoczona ${thrown} · trymowanie ${when}`,
+      hard: (thrown: string, when: string): string => `Wytoczona ${thrown} · rzeźbienie ${when}`,
+    } satisfies Record<StageId, (thrown: string, when: string) => string>,
   },
 
   fields: {
@@ -136,7 +141,11 @@ export const pl = {
     dampTemp: 'Mokra przechowalnia: temp.',
     dampRh: 'Mokra przechowalnia: wilg.',
     thrown: 'Wytoczona',
-    when: 'Chcę trymować',
+    when: {
+      soft: 'Chcę doklejać ucha',
+      trim: 'Chcę trymować',
+      hard: 'Chcę rzeźbić',
+    } satisfies Record<StageId, string>,
     massNow: 'Masa teraz',
     massNowPlaceholder: 'np. 470',
     coverSoFar: 'Przez ten czas była',
@@ -227,7 +236,7 @@ export const pl = {
   quickDate: (days: number): string =>
     days === 1 ? 'jutro' : days === 7 ? 'za tydzień' : `za ${days} dni`,
 
-  /** Day + 24 h time picker in section 3 (thrown and trim date). */
+  /** Day + 24 h time picker in section 3 (thrown and target date). */
   dateTime: {
     day: 'Dzień',
     time: 'Godzina',
@@ -370,7 +379,11 @@ export const pl = {
   },
 
   errors: {
-    invalidDeadline: 'Termin trymowania musi być po toczeniu.',
+    invalidDeadline: {
+      soft: 'Termin doklejania uch musi być po toczeniu.',
+      trim: 'Termin trymowania musi być po toczeniu.',
+      hard: 'Termin rzeźbienia musi być po toczeniu.',
+    } satisfies Record<StageId, string>,
     invalidInput: 'Popraw zaznaczone pola, żeby policzyć termin.',
     tooFast: (duration: string): string =>
       `Nawet odkryta będzie gotowa najwcześniej za ${duration}. Postaw ją w cieplejszym miejscu z ruchem powietrza albo przesuń termin.`,
@@ -386,11 +399,14 @@ export const pl = {
   tips: {
     dryAirRim:
       'Powietrze jest suche lub jest przeciąg. Brzeg i ucha wyschną dużo szybciej niż dno, więc owiń je paskiem folii albo obróć pracę dnem do góry, gdy brzeg zesztywnieje.',
-    thickBase:
-      'Grube dno lub forma zamknięta: przed trymowaniem sprawdź wagą albo dotykiem samo dno. Ścianki zwykle są gotowe wcześniej.',
+    thickBase: {
+      soft: 'Grube dno lub forma zamknięta: przed doklejaniem uch sprawdź wagą albo dotykiem samo dno. Ścianki zwykle są gotowe wcześniej.',
+      trim: 'Grube dno lub forma zamknięta: przed trymowaniem sprawdź wagą albo dotykiem samo dno. Ścianki zwykle są gotowe wcześniej.',
+      hard: 'Grube dno lub forma zamknięta: przed rzeźbieniem sprawdź wagą albo dotykiem samo dno. Ścianki zwykle są gotowe wcześniej.',
+    } satisfies Record<StageId, string>,
     mould:
       'Ponad 6 dni w wilgoci: zajrzyj co 2–3 dni, czy nie pojawia się pleśń, zwłaszcza na drewnianym podłożu.',
-  } satisfies Record<TipId, string>,
+  } satisfies Record<TipId, string | Record<StageId, string>>,
 
   weight: {
     tooSoft: (loss: string, estimate: string): string =>
@@ -399,17 +415,37 @@ export const pl = {
       ` Przy obecnym tempie (${gramsPerHour} g/h) zostało ok. ${remaining}.`,
     modelEstimate: (remaining: string): string =>
       ` W tym opatuleniu potrzeba jeszcze ok. ${remaining}.`,
-    inWindow: (loss: string): string =>
-      `Utrata ${loss}%: jest w oknie trymowania. Jeśli trymujesz później, zawiń ją w worek.`,
-    tooHard: (loss: string): string =>
-      `Utrata ${loss}%: prawdopodobnie już za twarda na gładkie trymowanie. Spróbuj zawinąć ją z wilgotną gąbką na kilka godzin.`,
+    inWindow: {
+      soft: (loss: string): string =>
+        `Utrata ${loss}%: jest w oknie doklejania uch. Jeśli doklejasz później, zawiń ją w worek.`,
+      trim: (loss: string): string =>
+        `Utrata ${loss}%: jest w oknie trymowania. Jeśli trymujesz później, zawiń ją w worek.`,
+      hard: (loss: string): string =>
+        `Utrata ${loss}%: jest w oknie rzeźbienia. Jeśli rzeźbisz później, zawiń ją w worek.`,
+    } satisfies Record<StageId, (loss: string) => string>,
+    tooHard: {
+      soft: (loss: string): string =>
+        `Utrata ${loss}%: prawdopodobnie już za twarda na doklejanie uch. Spróbuj zawinąć ją z wilgotną gąbką na kilka godzin.`,
+      trim: (loss: string): string =>
+        `Utrata ${loss}%: prawdopodobnie już za twarda na gładkie trymowanie. Spróbuj zawinąć ją z wilgotną gąbką na kilka godzin.`,
+      hard: (loss: string): string =>
+        `Utrata ${loss}%: prawdopodobnie już za twarda na rzeźbienie. Spróbuj zawinąć ją z wilgotną gąbką na kilka godzin.`,
+    } satisfies Record<StageId, (loss: string) => string>,
   },
 
   pieces: {
-    empty:
-      'Nie ma jeszcze zapisanych prac. Zapisz pracę z planem, a gdy będziesz ją trymować, oceń, jak trafiła prognoza. Po kilku ocenach czasy dopasują się do Twojej pracowni.',
+    empty: {
+      soft: 'Nie ma jeszcze zapisanych prac. Zapisz pracę z planem, a gdy będziesz doklejać ucha, oceń, jak trafiła prognoza. Po kilku ocenach czasy dopasują się do Twojej pracowni.',
+      trim: 'Nie ma jeszcze zapisanych prac. Zapisz pracę z planem, a gdy będziesz ją trymować, oceń, jak trafiła prognoza. Po kilku ocenach czasy dopasują się do Twojej pracowni.',
+      hard: 'Nie ma jeszcze zapisanych prac. Zapisz pracę z planem, a gdy będziesz ją rzeźbić, oceń, jak trafiła prognoza. Po kilku ocenach czasy dopasują się do Twojej pracowni.',
+    } satisfies Record<StageId, string>,
     defaultName: (n: number): string => `Praca ${n}`,
-    feedbackPrompt: 'Trymuję teraz i jest:',
+    /** worded for the stage the piece was saved for */
+    feedbackPrompt: {
+      soft: 'Doklejam teraz ucha i jest:',
+      trim: 'Trymuję teraz i jest:',
+      hard: 'Rzeźbię teraz i jest:',
+    } satisfies Record<StageId, string>,
     feedbackButton: { wet: 'za mokra', ok: 'w sam raz', dry: 'za sucha' } satisfies Record<
       FeedbackKind,
       string

@@ -1,6 +1,6 @@
 import type { CalibrationSample } from '../domain/calibration';
 import type { CoverId } from '../domain/covers';
-import type { FeedbackKind } from '../domain/types';
+import { type FeedbackKind, STAGES, type StageId } from '../domain/types';
 
 /**
  * Saved piece, exactly as stored by the original prototype under `kiedy-trymowac-v1`
@@ -29,7 +29,13 @@ export interface StoredPiece {
   ws: number | null;
   we: number | null;
   fb: StoredFeedback | null;
+  /** stage the piece was planned for; absent in older records, read with `pieceStage` */
+  stage?: StageId;
 }
+
+/** The stage a saved piece was planned for: records without one (or with an unknown one) are `'trim'`. */
+export const pieceStage = (p: StoredPiece): StageId =>
+  p.stage !== undefined && STAGES.includes(p.stage) ? p.stage : 'trim';
 
 export interface StoredFeedback {
   kind: FeedbackKind;
