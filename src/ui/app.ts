@@ -241,7 +241,6 @@ export function startApp(deps: AppDeps): void {
       theme ?? 'system',
       covers,
       deps.weather ? params.forecastHours : null,
-      view.fmt,
     );
     if (deps.footer) deps.footer.innerHTML = renderFooter(m);
     wizard.mount(m);

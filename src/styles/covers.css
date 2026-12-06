@@ -6,6 +6,21 @@
   margin: var(--space-2) 0 0;
   font-size: var(--text-sm);
 }
+/* the chosen stop, above the slider so a long one ("Muszę wyjść od razu") fits at 320 px */
+.stay-value {
+  display: block;
+  font-weight: 600;
+  color: var(--accent);
+}
+/* a bare slider: the whole control height is the touch target */
+.stay input[type="range"] {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
 /* covers the planner may use */
 .covers {
   min-width: 0;

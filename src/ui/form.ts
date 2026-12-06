@@ -289,11 +289,14 @@ export const NAME_MAX_LENGTH = 80;
 
 export const readName = (): string => value('name').trim();
 
+/**
+ * Stops of the "Ile czasu możesz jeszcze zostać przy pracy?" slider, in hours; the slider's value
+ * is the index. The last stop, undefined, is no limit. Presentation, not a model constant.
+ */
+export const STAY_STOPS = [0, 0.5, 1, 1.5, 2, 3, 4, undefined] as const;
+
 /** "Ile czasu możesz jeszcze zostać przy pracy?" in hours; undefined = no limit. */
-export function readStayHours(): number | undefined {
-  const v = value('stay');
-  return v === '' ? undefined : Number(v);
-}
+export const readStayHours = (): number | undefined => STAY_STOPS[Number(value('stay'))];
 
 /** Covers ticked in "Sposoby okrycia, których mogę użyć", in catalog order. */
 export function readAllowedCovers(covers: readonly CoverDefinition[]): CoverId[] {

@@ -6,14 +6,17 @@ import {
   field,
   fill,
   type SelectField,
+  type StayStop,
   setDateTime,
   setNight,
+  setStay,
 } from './helpers';
 
 export type Step =
   | { fill: Field | DateField; value: string }
   | { type: Field; value: string }
   | { select: SelectField; value: string }
+  | { stay: StayStop }
   | { night: boolean }
   | { chip: string };
 
@@ -33,13 +36,13 @@ export async function applySteps(page: Page, steps: Step[]): Promise<void> {
       await input.fill('');
       await input.pressSequentially(s.value);
     } else if ('select' in s) await choose(page, s.select, s.value);
+    else if ('stay' in s) await setStay(page, s.stay);
     else if ('night' in s) await setNight(page, s.night);
     else await page.locator('#quick').getByRole('button', { name: s.chip, exact: true }).click();
   }
 }
 
 const when = (value: string): Step => ({ fill: 'Chcę trymować', value });
-const STAY: SelectField = 'Ile czasu możesz jeszcze zostać przy pracy?';
 
 /**
  * Input combinations whose full result area is pinned in golden.ts.
@@ -158,13 +161,13 @@ export const SCENARIOS: Scenario[] = [
     ],
   },
   // "Ile czasu możesz jeszcze zostać przy pracy?" (#76)
-  { name: 'stay: leave now (limited)', steps: [{ select: STAY, value: '0' }] },
+  { name: 'stay: leave now (limited)', steps: [{ stay: 'Muszę wyjść od razu' }] },
   {
     name: 'stay: 1 h, trim in 20 hours (switch at the limit)',
-    steps: [{ select: STAY, value: '1' }, when('2026-03-05T05:00')],
+    steps: [{ stay: '1 h' }, when('2026-03-05T05:00')],
   },
   {
     name: 'stay: 3 h, trim in 3 days',
-    steps: [{ select: STAY, value: '3' }, { chip: 'za 3 dni' }],
+    steps: [{ stay: '3 h' }, { chip: 'za 3 dni' }],
   },
 ];

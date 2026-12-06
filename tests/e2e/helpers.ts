@@ -89,11 +89,31 @@ export type SelectField =
   | 'Mokrość po toczeniu'
   | 'Na co ma być gotowa'
   | 'Ruch powietrza przy półce'
-  | 'Przez ten czas była'
-  | 'Ile czasu możesz jeszcze zostać przy pracy?';
+  | 'Przez ten czas była';
 
 export function field(page: Page, label: Field | SelectField): Locator {
   return page.getByLabel(label, { exact: true });
+}
+
+/** Stops of the "Ile czasu możesz jeszcze zostać przy pracy?" slider, as its value label reads them. */
+export const STAY_STOPS = [
+  'Muszę wyjść od razu',
+  '30 min',
+  '1 h',
+  '90 min',
+  '2 h',
+  '3 h',
+  '4 h',
+  'Bez ograniczeń',
+] as const;
+export type StayStop = (typeof STAY_STOPS)[number];
+
+export const staySlider = (page: Page): Locator =>
+  page.getByRole('slider', { name: 'Ile czasu możesz jeszcze zostać przy pracy?', exact: true });
+
+/** Moves the stay slider to a stop. */
+export async function setStay(page: Page, stop: StayStop): Promise<void> {
+  await staySlider(page).fill(String(STAY_STOPS.indexOf(stop)));
 }
 
 export async function fill(page: Page, label: Field, value: string): Promise<void> {

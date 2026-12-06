@@ -3,6 +3,7 @@ import type { CoverId } from '../../../domain/covers';
 import type { Formatter, Messages } from '../../../i18n';
 import type { AppContext } from '../../context';
 import { byId, esc } from '../../dom';
+import { readStayHours, STAY_STOPS } from '../../form';
 import { coverIcon, icon } from '../../icons';
 import { type CatalogCover, coverLabel } from '../../render';
 import * as customCovers from '../custom-covers/custom-covers';
@@ -21,20 +22,20 @@ const pills = (m: Messages, covers: readonly CatalogCover[]): string =>
     )
     .join('\n        ');
 
-/** "Ile czasu możesz jeszcze zostać przy pracy?" choices, in hours; presentation, not a model constant. */
-const STAY_HOURS = [0, 0.5, 1, 2, 3] as const;
+/** A stop of the stay slider in words; half hours in minutes, which `duration` would round. */
+function stayText(m: Messages, fmt: Formatter, hours: number | undefined): string {
+  if (hours === undefined) return m.covers.stayNone;
+  if (hours === 0) return m.covers.stayNow;
+  return hours % 1 ? m.format.minutes(hours * 60) : fmt.duration(hours);
+}
 
-const stayOptions = (m: Messages, fmt: Formatter): string =>
-  [
-    `<option value="">${m.covers.stayNone}</option>`,
-    ...STAY_HOURS.map(
-      (h) => `<option value="${h}">${h === 0 ? m.covers.stayNow : fmt.duration(h)}</option>`,
-    ),
-  ].join('');
+const LAST_STOP = STAY_STOPS.length - 1;
 
-export function markup(m: Messages, fmt: Formatter, covers: readonly CatalogCover[]): string {
+export function markup(m: Messages, covers: readonly CatalogCover[]): string {
   return `<div class="stay"><label for="stay">${m.covers.stayLabel}</label>
-      <select id="stay" aria-describedby="stay-hint">${stayOptions(m, fmt)}</select>
+      <span class="stay-value" id="stay-value" aria-hidden="true"></span>
+      <input type="range" id="stay" min="0" max="${LAST_STOP}" step="1" value="${LAST_STOP}" list="stay-stops" aria-describedby="stay-hint">
+      <datalist id="stay-stops">${STAY_STOPS.map((_, i) => `<option value="${i}"></option>`).join('')}</datalist>
       <p class="muted" id="stay-hint">${m.covers.stayHint}</p></div>
     <fieldset class="covers" id="covers">
       <legend>${m.covers.filterTitle}</legend>
@@ -84,5 +85,16 @@ export function mount(root: HTMLElement, ctx: AppContext): void {
     sync(root);
     ctx.compute();
   });
-  byId('stay').addEventListener('change', () => ctx.compute());
+  const stay = byId<HTMLInputElement>('stay');
+  // the value label and aria-valuetext name the stop; also after a restored value
+  const showStay = (): void => {
+    const text = stayText(ctx.view.m, ctx.view.fmt, readStayHours());
+    byId('stay-value').textContent = text;
+    stay.setAttribute('aria-valuetext', text);
+  };
+  showStay();
+  stay.addEventListener('input', () => {
+    showStay();
+    ctx.compute();
+  });
 }
