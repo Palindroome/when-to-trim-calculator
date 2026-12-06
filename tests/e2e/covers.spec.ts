@@ -152,7 +152,7 @@ test.describe('covering methods filter', () => {
     const p = data.pieces[0];
     expect(p.label).toBe(NO_OPEN_PLAN);
     expect(p.plan.map((s: { w: string }) => s.w)).not.toContain('open');
-    // the stored record format is unchanged: no extra fields
+    // the stored record has no filter fields (only the optional stage beyond the v1 fields)
     expect(Object.keys(p).sort()).toEqual(
       [
         'id',
@@ -168,6 +168,7 @@ test.describe('covering methods filter', () => {
         'ws',
         'we',
         'fb',
+        'stage',
       ].sort(),
     );
     // nothing about the filter is stored beyond this tab's session

@@ -186,6 +186,7 @@ export function startApp(deps: AppDeps): void {
     else
       result.update(view, {
         piece,
+        stage: input.stage,
         startMs,
         plan,
         window,

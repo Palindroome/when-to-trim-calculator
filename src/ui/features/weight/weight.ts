@@ -1,5 +1,6 @@
-// Section 4 "Sprawdź wagą": the mass now against the trimming window, and the time still to wait.
+// Section 4 "Sprawdź wagą": the mass now against the target window, and the time still to wait.
 import { derivePiece } from '../../../domain/piece';
+import type { StageId } from '../../../domain/types';
 import { assessWeight, type WeightAssessment } from '../../../domain/weight';
 import type { Messages } from '../../../i18n';
 import type { AppContext } from '../../context';
@@ -27,7 +28,7 @@ export function markup(m: Messages, covers: readonly CatalogCover[]): string {
   </section>`;
 }
 
-function renderWeight(v: View, a: WeightAssessment | null): string {
+function renderWeight(v: View, a: WeightAssessment | null, stage: StageId): string {
   if (!a) return '';
   const { m, fmt } = v;
   const loss = fmt.decimal(a.lossPct, 1);
@@ -40,9 +41,9 @@ function renderWeight(v: View, a: WeightAssessment | null): string {
         : m.weight.modelEstimate(fmt.duration(e.remainingHours));
     msg = m.weight.tooSoft(loss, est);
   } else if (a.state === 'ok') {
-    msg = m.weight.inWindow(loss);
+    msg = m.weight.inWindow[stage](loss);
   } else {
-    msg = m.weight.tooHard(loss);
+    msg = m.weight.tooHard[stage](loss);
   }
   return `<div class="state ${a.state}">${esc(msg)}</div>`;
 }
@@ -55,12 +56,14 @@ export function update(ctx: AppContext, invalid: boolean): void {
     out.innerHTML = '';
     return;
   }
-  const piece = derivePiece(readPieceInput(), ctx.view.params);
+  const input = readPieceInput();
+  const piece = derivePiece(input, ctx.view.params);
   const t = ctx.now();
   const before = out.firstElementChild?.className;
   out.innerHTML = renderWeight(
     ctx.view,
     assessWeight({ ...w, nowMs: t }, ctx.context(piece, readThrownMs(t))),
+    input.stage,
   );
   // a new state (too soft / in the window / too hard) fades in
   const state = out.firstElementChild as HTMLElement | null;

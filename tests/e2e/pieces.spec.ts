@@ -78,8 +78,10 @@ test.describe('saved pieces', () => {
         'ws',
         'we',
         'fb',
+        'stage',
       ].sort(),
     );
+    expect(s.stage).toBe('trim');
   });
 
   test('unnamed pieces get numbered names and the newest is first', async ({ page }) => {

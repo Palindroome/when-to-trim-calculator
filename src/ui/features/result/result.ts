@@ -4,7 +4,7 @@ import { type CoverId, coverById } from '../../../domain/covers';
 import { MS_PER_HOUR } from '../../../domain/params';
 import type { PlanResult } from '../../../domain/planner';
 import type { TipId } from '../../../domain/tips';
-import type { Piece } from '../../../domain/types';
+import type { Piece, StageId } from '../../../domain/types';
 import type { Messages } from '../../../i18n';
 import type { AppContext } from '../../context';
 import { byId, closest, esc } from '../../dom';
@@ -27,6 +27,8 @@ const CHART = {
 
 interface ResultModel {
   piece: Piece;
+  /** the stage chosen in the form, which words the deadline error and the tips */
+  stage: StageId;
   startMs: number;
   plan: PlanResult;
   /** working window (hours after throwing) — only for an on-target or limited recommendation */
@@ -87,7 +89,7 @@ function renderResult(v: View, r: ResultModel): string {
   } else if (rec.status !== 'onTarget' && rec.status !== 'limited') {
     let err: string;
     if (rec.status === 'invalidDeadline') {
-      err = m.errors.invalidDeadline;
+      err = m.errors.invalidDeadline[r.stage];
     } else {
       // the fallback is always a single cover; the first / last catalog cover is the default one
       const cover = coverById(v.covers, rec.option.plan[0]!.cover);
@@ -139,7 +141,10 @@ function renderResult(v: View, r: ResultModel): string {
       plan.alternatives.map((o) => `<li>${esc(planText(v, o, start))}</li>`).join('') +
       `</ul>`;
   }
-  for (const tip of r.tips) html += `<div class="tip">${esc(m.tips[tip])}</div>`;
+  for (const tip of r.tips) {
+    const text = m.tips[tip];
+    html += `<div class="tip">${esc(typeof text === 'string' ? text : text[r.stage])}</div>`;
+  }
   if (r.canSave) {
     html += `<div class="actions"><button class="main" id="savebtn"><span class="lbl">${m.result.save}</span></button><span class="vh" role="status" id="savestatus"></span></div>`;
   }

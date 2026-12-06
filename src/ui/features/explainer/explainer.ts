@@ -333,7 +333,7 @@ export function renderSteps(
   const H = t.plan.deadlineHours;
   const planLines: string[] = [];
   if (rec.status === 'invalidDeadline') {
-    planLines.push(text(esc(m.errors.invalidDeadline)));
+    planLines.push(text(esc(m.errors.invalidDeadline[t.input.stage])));
   } else {
     planLines.push(code(f.plan, f.planSymbols));
     planLines.push(text(e.plan.deadline(dur('deadline', H))));

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PARAMS } from '../../../src/domain/params';
+import type { StageId } from '../../../src/domain/types';
 import { createFormatter, type Messages } from '../../../src/i18n';
 import { en } from '../../../src/i18n/en';
 import { pl } from '../../../src/i18n/pl';
@@ -35,7 +36,7 @@ const piece = (over: Partial<StoredPiece>): StoredPiece => ({
 
 /** The plan sentence: the text of `.meta` before the line break. */
 const planLine = (v: View, p: StoredPiece): string => {
-  const html = renderPieceList(v, [p], start);
+  const html = renderPieceList(v, [p], start, 'trim');
   return /<div class="meta">(.*?)<br>/.exec(html)![1]!;
 };
 
@@ -103,12 +104,43 @@ describe('renderPieceList rename button', () => {
       view(pl),
       [piece({ id: 'a', name: '<i>"x" & y' }), piece({ id: 'b', name: 'talerze', fb: null })],
       start,
+      'trim',
     );
     expect(html.match(/data-rename="/g)).toHaveLength(2);
     expect(html).toContain(
       '<button class="ghost ren" data-rename="a" aria-label="Zmień nazwę: &lt;i&gt;&quot;x&quot; &amp; y">zmień nazwę</button>',
     );
     expect(html).toContain('aria-label="Zmień nazwę: talerze"');
+  });
+});
+
+describe('renderPieceList stage wording', () => {
+  const prompt = (v: View, p: StoredPiece): string =>
+    /<span class="muted">(.*?)<\/span>/.exec(renderPieceList(v, [p], start, 'trim'))![1]!;
+
+  it.each<[StageId, string, string]>([
+    ['soft', 'Doklejam teraz ucha i jest:', 'Attaching handles now and it is:'],
+    ['trim', 'Trymuję teraz i jest:', 'Trimming now and it is:'],
+    ['hard', 'Rzeźbię teraz i jest:', 'Carving now and it is:'],
+  ])(
+    'words the feedback prompt for the stage a piece was saved for (%s)',
+    (stage, plText, enText) => {
+      // the form's stage does not matter for a saved piece
+      expect(prompt(view(pl), piece({ stage }))).toBe(plText);
+      expect(prompt(view(en), piece({ stage }))).toBe(enText);
+    },
+  );
+
+  it('words the prompt of a piece saved without a stage as trimming', () => {
+    expect(prompt(view(pl), piece({}))).toBe('Trymuję teraz i jest:');
+  });
+
+  it.each<[StageId, string]>([
+    ['soft', 'gdy będziesz doklejać ucha'],
+    ['trim', 'gdy będziesz ją trymować'],
+    ['hard', 'gdy będziesz ją rzeźbić'],
+  ])('words the empty list for the stage chosen in the form (%s)', (stage, text) => {
+    expect(renderPieceList(view(pl), [], start, stage)).toContain(text);
   });
 });
 
@@ -166,5 +198,22 @@ describe('renderSummaries', () => {
     expect(renderSummaries(view(en), input)[2]).toBe(
       'Thrown Wed 4 Mar 09:00 · trim Fri 6 Mar 10:00',
     );
+  });
+
+  it.each<[StageId, string, string]>([
+    [
+      'soft',
+      'Wytoczona śr 4.03 09:00 · doklejanie uch pt 6.03 10:00',
+      'Thrown Wed 4 Mar 09:00 · attach handles Fri 6 Mar 10:00',
+    ],
+    [
+      'hard',
+      'Wytoczona śr 4.03 09:00 · rzeźbienie pt 6.03 10:00',
+      'Thrown Wed 4 Mar 09:00 · carve Fri 6 Mar 10:00',
+    ],
+  ])('names the chosen stage in the schedule (%s)', (stage, plText, enText) => {
+    const s = { ...input, piece: { ...input.piece, stage } };
+    expect(renderSummaries(view(pl), s)[2]).toBe(plText);
+    expect(renderSummaries(view(en), s)[2]).toBe(enText);
   });
 });

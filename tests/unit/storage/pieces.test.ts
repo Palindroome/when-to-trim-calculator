@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import type { StageId } from '../../../src/domain/types';
 import {
   calibrationSamples,
   LocalStoragePieceRepository,
+  pieceStage,
   STORAGE_KEY,
   type StoredPiece,
 } from '../../../src/storage/pieces';
@@ -72,6 +74,29 @@ describe('LocalStoragePieceRepository', () => {
     const repo = new LocalStoragePieceRepository(failing);
     expect(repo.load()).toEqual([]);
     expect(() => repo.save([piece()])).not.toThrow();
+  });
+});
+
+describe('stage', () => {
+  it('round-trips a piece saved with a stage', () => {
+    const s = new MemoryStorage();
+    new LocalStoragePieceRepository(s).save([piece({ stage: 'hard' })]);
+    const [p] = new LocalStoragePieceRepository(s).load();
+    expect(p).toEqual(piece({ stage: 'hard' }));
+    expect(pieceStage(p!)).toBe('hard');
+  });
+
+  it('loads an old record without a stage unchanged and reads it as trim', () => {
+    const s = new MemoryStorage();
+    const old = JSON.stringify({ pieces: [piece()] });
+    s.setItem(STORAGE_KEY, old);
+    const [p] = new LocalStoragePieceRepository(s).load();
+    expect(p).not.toHaveProperty('stage');
+    expect(pieceStage(p!)).toBe('trim');
+  });
+
+  it('reads an unknown stage as trim', () => {
+    expect(pieceStage(piece({ stage: 'wet' as StageId }))).toBe('trim');
   });
 });
 

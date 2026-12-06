@@ -20,7 +20,7 @@ test.describe('page shell', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kiedy trymować?');
     await expect(page.locator('.lead')).toHaveText(
-      'Podaj pracę, warunki i termin trymowania. Kalkulator podpowie, jak ją opatulić, i z każdą zapisaną pracą uczy się Twojej pracowni.',
+      'Podaj pracę, warunki i termin, na który ma być gotowa. Kalkulator podpowie, jak ją opatulić, i z każdą zapisaną pracą uczy się Twojej pracowni.',
     );
     const h2 = page.getByRole('heading', { level: 2 });
     await expect(h2).toHaveText([

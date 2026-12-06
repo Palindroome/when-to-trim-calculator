@@ -4,12 +4,12 @@ import { feedbackToSample } from '../../../domain/calibration';
 import type { CoverId } from '../../../domain/covers';
 import { MS_PER_HOUR } from '../../../domain/params';
 import { dominantCover } from '../../../domain/planner';
-import { FEEDBACK_KINDS, type FeedbackKind } from '../../../domain/types';
+import { FEEDBACK_KINDS, type FeedbackKind, type StageId } from '../../../domain/types';
 import type { Messages } from '../../../i18n';
-import type { StoredPiece } from '../../../storage/pieces';
+import { pieceStage, type StoredPiece } from '../../../storage/pieces';
 import type { AppContext } from '../../context';
 import { byId, closest, esc } from '../../dom';
-import { NAME_MAX_LENGTH, readName } from '../../form';
+import { NAME_MAX_LENGTH, readName, readPieceInput } from '../../form';
 import { icon } from '../../icons';
 import { enter, exit, scrollBehavior } from '../../motion';
 import { type CatalogCover, coverLabel, coverPhrase, planText, type View } from '../../render';
@@ -74,9 +74,15 @@ export function pieceHighlights(
   };
 }
 
-export function renderPieceList(v: View, pieces: readonly StoredPiece[], nowMs: number): string {
+/** `stage` (the one chosen in the form) words the empty state; each piece's prompt uses its own stage. */
+export function renderPieceList(
+  v: View,
+  pieces: readonly StoredPiece[],
+  nowMs: number,
+  stage: StageId,
+): string {
   const { m } = v;
-  if (!pieces.length) return `<p class="muted empty">${m.pieces.empty}</p>`;
+  if (!pieces.length) return `<p class="muted empty">${m.pieces.empty[stage]}</p>`;
   return pieces
     .map((p) => {
       const h = pieceHighlights(v, p, nowMs);
@@ -88,7 +94,7 @@ export function renderPieceList(v: View, pieces: readonly StoredPiece[], nowMs: 
           ${h.top}
           <div class="meta">${esc(storedPlanText(v, p))}<br>${h.times}</div>
           <div class="fb">
-            ${p.fb ? '' : `<span class="muted">${m.pieces.feedbackPrompt}</span>${buttons}`}
+            ${p.fb ? '' : `<span class="muted">${m.pieces.feedbackPrompt[pieceStage(p)]}</span>${buttons}`}
             <button class="ghost ren" data-rename="${esc(p.id)}" aria-label="${esc(m.pieces.renameLabel(p.name))}">${m.pieces.rename}</button>
             <button class="ghost del" data-del="${p.id}">${m.pieces.remove}</button>
           </div></div>`;
@@ -111,7 +117,12 @@ function renderCalibration(v: View, calibration: Record<CoverId, CoverCalibratio
 
 /** Re-renders the piece list and the calibration table. */
 export function render(ctx: AppContext): void {
-  byId('pieces').innerHTML = renderPieceList(ctx.view, ctx.pieces, ctx.now());
+  byId('pieces').innerHTML = renderPieceList(
+    ctx.view,
+    ctx.pieces,
+    ctx.now(),
+    readPieceInput().stage,
+  );
   byId('calib').innerHTML = renderCalibration(ctx.view, ctx.perCover());
 }
 
@@ -134,6 +145,7 @@ export function save(ctx: AppContext): void {
     ws,
     we,
     fb: null,
+    stage: readPieceInput().stage,
   };
   ctx.storePieces([p, ...ctx.pieces]);
   render(ctx);
@@ -208,6 +220,10 @@ function openRename(ctx: AppContext, id: string): void {
 }
 
 export function mount(root: HTMLElement, ctx: AppContext): void {
+  // the empty state is worded for the stage chosen in the form
+  root.querySelector('#stage')!.addEventListener('change', () => {
+    if (!ctx.pieces.length) render(ctx);
+  });
   const list = root.querySelector<HTMLElement>('#pieces')!;
   list.addEventListener('click', (e) => {
     const b = closest(e, '[data-fb], [data-del], [data-rename], [data-cancel]');
