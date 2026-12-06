@@ -547,6 +547,7 @@ export const en: Messages = {
       off: 'difference from the deadline',
       tolerance: 'allowed difference from the deadline',
       switchAfter: 'length of the first phase',
+      leaveAt: 'latest cover change, before you leave',
       fastest: 'time of the fastest available option',
       slowest: 'time of the slowest available option',
       ready: 'when the piece reaches the target',
@@ -674,6 +675,16 @@ export const en: Messages = {
         bisection: string,
       ): string =>
         `No single option meets the deadline within ±${tol}%, so the plan has two phases: ${first} for ${duration}, then ${then}. The switch time is found by ${bisection}.`,
+      twoPhaseCapped: (
+        tol: string,
+        first: string,
+        duration: string,
+        then: string,
+        leaveAt: string,
+      ): string =>
+        `No single option meets the deadline within ±${tol}%, so the plan has two phases: ${first} for ${duration}, then ${then}. The switch comes when you leave (${leaveAt}), because it can't be planned later, and the result still falls within ±${tol}%.`,
+      limited: (leaveAt: string, tol: string, hours: string, deadline: string): string =>
+        `The cover can be changed at the latest ${leaveAt}, and with that no plan meets the deadline within ±${tol}%. The nearest one is chosen: ${hours} against ${deadline}.`,
       tooFast: (fastest: string, deadline: string): string =>
         `The fastest option needs ${fastest}, but the deadline is ${deadline} away: the deadline is too early.`,
       tooSlow: (slowest: string, deadline: string): string =>

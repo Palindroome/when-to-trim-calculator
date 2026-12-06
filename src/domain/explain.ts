@@ -50,6 +50,8 @@ export interface CalculationTrace {
   plan: PlanResult;
   /** whether covers gated 'longWaitOrSoft' were considered; undefined for an invalid deadline */
   gateOpen?: boolean;
+  /** the latest cover change the plan could ask for, in hours after throwing; undefined = no limit */
+  maxSwitchHours?: number;
   /** hours after throwing; only for an on-target or limited plan */
   result?: { ready: number; windowStart: number; windowEnd: number };
 }
@@ -65,13 +67,14 @@ function firstNightMs(ctx: DryingContext): number {
 
 /**
  * Explains how `plan` follows from `input`: the planner's answer for `ctx` with the same `allowed`
- * covers (omitted or empty = all).
+ * covers (omitted or empty = all) and the same `maxSwitchHours` (omitted = no limit).
  */
 export function explainCalculation(
   input: PieceInput,
   ctx: DryingContext,
   plan: PlanResult,
   allowed: readonly CoverId[] = [],
+  maxSwitchHours?: number,
 ): CalculationTrace {
   const { conditions: env, params: p, startMs, model, multipliers } = ctx;
   const piece = pieceBreakdown(input, p);
@@ -123,6 +126,7 @@ export function explainCalculation(
     covers,
     plan,
     gateOpen: plan.deadlineHours > 0 ? gateOpen(input.stage, plan.deadlineHours, p) : undefined,
+    maxSwitchHours,
     result,
   };
 }

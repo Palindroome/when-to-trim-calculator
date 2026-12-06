@@ -93,6 +93,25 @@ test.describe('how long can you stay', () => {
     await expect(limited(page)).toBeVisible();
   });
 
+  test('"Jak to liczę?" explains a limited plan and a switch set by the limit', async ({
+    page,
+  }) => {
+    const planStep = page.locator('[data-explain="plan"]');
+    await openApp(page);
+    // no limit: the switch is found by bisection, as before
+    await expect(planStep).toContainText('Moment zmiany szukam przez');
+    await setStay(page, 'Muszę wyjść od razu');
+    await expect(planStep).toContainText(
+      'Okrycie można zmienić najpóźniej śr 4.03 09:00, a przy tym żaden plan nie trafia w termin z dokładnością ±12%. Wybieram najbliższy: 1 d wobec 2 d 1 h.',
+    );
+    await expect(planStep).not.toContainText('mieści się w');
+    // a capped two-phase plan within the tolerance: the switch is at the limit, not bisected
+    await setStay(page, '1 h');
+    await setDateTime(page, 'Chcę trymować', '2026-03-05T05:00');
+    await expect(planStep).toContainText('Zmiana wypada przy Twoim wyjściu (śr 4.03 10:00)');
+    await expect(planStep).not.toContainText('Moment zmiany szukam');
+  });
+
   test('counts from now when the piece was thrown earlier', async ({ page }) => {
     await openApp(page);
     await setDateTime(page, 'Wytoczona', '2026-03-04T07:00');

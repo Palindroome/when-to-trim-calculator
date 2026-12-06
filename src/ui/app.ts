@@ -196,7 +196,11 @@ export function startApp(deps: AppDeps): void {
         allowed,
         extremeTemp: extremeTemp(dc.conditions),
       });
-    explainer.update(view, explainCalculation(input, dc, plan, allowed), calibration);
+    explainer.update(
+      view,
+      explainCalculation(input, dc, plan, allowed, maxSwitchHours),
+      calibration,
+    );
     cards.update(
       renderSummaries(view, {
         name: readName(),

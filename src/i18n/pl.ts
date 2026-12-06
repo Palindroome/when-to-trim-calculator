@@ -603,6 +603,7 @@ export const pl = {
       off: 'różnica względem terminu',
       tolerance: 'dopuszczalna różnica względem terminu',
       switchAfter: 'czas pierwszej fazy',
+      leaveAt: 'najpóźniejsza zmiana okrycia, przed Twoim wyjściem',
       fastest: 'czas najszybszego dostępnego wariantu',
       slowest: 'czas najwolniejszego dostępnego wariantu',
       ready: 'kiedy praca dojdzie do celu',
@@ -730,6 +731,18 @@ export const pl = {
         bisection: string,
       ): string =>
         `Żaden wariant sam nie trafia w termin z dokładnością ±${tol}%, więc plan ma dwie fazy: ${first} przez ${duration}, potem ${then}. Moment zmiany szukam przez ${bisection}.`,
+      /** two phases whose switch is set by the stay limit, not found by bisection */
+      twoPhaseCapped: (
+        tol: string,
+        first: string,
+        duration: string,
+        then: string,
+        leaveAt: string,
+      ): string =>
+        `Żaden wariant sam nie trafia w termin z dokładnością ±${tol}%, więc plan ma dwie fazy: ${first} przez ${duration}, potem ${then}. Zmiana wypada przy Twoim wyjściu (${leaveAt}), bo później nie da się jej zaplanować, a wynik i tak mieści się w ±${tol}%.`,
+      /** the stay limit leaves no plan within the tolerance: the nearest one */
+      limited: (leaveAt: string, tol: string, hours: string, deadline: string): string =>
+        `Okrycie można zmienić najpóźniej ${leaveAt}, a przy tym żaden plan nie trafia w termin z dokładnością ±${tol}%. Wybieram najbliższy: ${hours} wobec ${deadline}.`,
       tooFast: (fastest: string, deadline: string): string =>
         `Najszybszy wariant potrzebuje ${fastest}, a do terminu jest ${deadline}: termin jest za wcześnie.`,
       tooSlow: (slowest: string, deadline: string): string =>
